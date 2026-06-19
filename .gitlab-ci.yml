@@ -1,0 +1,147 @@
+# Originally was stolen from
+# https://gitlab.com/ase/ase/-/blob/master/.gitlab-ci.yml
+
+stages:
+  - linting
+  - test
+  - paperwork
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+linting:
+  stage: linting
+  image: python:3.11
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install ruff
+    - ruff --version
+  script:
+    - echo "Running Ruff linter..."
+    - ruff check --output-format=github dsko
+    - echo "Running Ruff formatter check..."
+    - ruff format --check dsko
+  allow_failure: false
+
+install_dependencies:
+  stage: test
+  image: python:3.11
+  before_script:
+    - apt-get -qq update
+    - apt-get -qq install -y git gfortran libblas-dev liblapack-dev cmake wget < /dev/null > /dev/null
+    - echo "gfortran" $(gfortran -dumpfullversion) "from" $(which gfortran)
+
+    # DFTB+ binary
+    - wget -q https://github.com/dftbplus/dftbplus/releases/download/24.1/dftbplus-24.1.x86_64-linux.tar.xz
+    - tar -xf dftbplus-24.1.x86_64-linux.tar.xz
+    - export PATH=$PATH:$PWD/dftbplus-24.1.x86_64-linux/bin
+    - echo $(which dftb+)
+
+    - apt-get -qq -y install python3-dev < /dev/null > /dev/null
+    - echo $(python3 --version) "from" $(which python3)
+
+    - python -m pip install  --upgrade pip --quiet
+    - echo $(pip --version)
+
+    # LibXC
+    - git clone -b 6.2.2 https://gitlab.com/libxc/libxc.git libxc
+    - cd libxc
+    - FC=/usr/bin/gfortran CC=/usr/bin/gcc cmake -DENABLE_FORTRAN=True -DCMAKE_INSTALL_PREFIX=/usr/local -B _build .
+    - cmake --build _build -- -j
+    - cmake --install _build
+    - pip install . --quiet
+    - echo $(python -c "import pylibxc; print(pylibxc.__file__)")
+    - cd ..
+
+    # Sktools
+    - git clone https://github.com/dftbplus/skprogs.git skprogs
+    - cd skprogs
+    - FC=/usr/bin/gfortran cmake -DTOOLCHAIN=gnu -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_PREFIX_PATH=/usr/local -B _build .
+    - cmake --build _build -- -j
+    - cmake --install _build
+    - ( cd sktools && pip install . --quiet )
+    - sh /usr/local/bin/skprogs-activate.sh
+    - echo $PATH
+    - echo $(which skgen)
+    - echo $(python -c "import sktools; print(sktools.__file__)")
+    - cd ..
+
+    # dptools (for DOS calculations by DFTB+)
+    - git clone https://github.com/dftbplus/dftbplus.git dftbplus
+    - ( cd dftbplus/tools/dptools && pip install . )
+    - echo $(python -c "import dptools; print(dptools.__file__)")
+
+  script:
+    # The rest of the dependencies
+    - pip install . --quiet
+    - echo $(python -c "import dsko; print(dsko.__version__)")
+    - dsko precheck
+
+    # Testing the installation
+    - pip install pytest coverage --quiet
+    - coverage run -m pytest -v --junitxml=junit.xml
+
+  artifacts:
+    paths:
+      - .coverage
+    reports:
+      junit: junit.xml
+
+  # parallel:
+  #   matrix:
+  #     - VERSION: ["3.11"] # https://hub.docker.com/_/python
+  #     # - VERSION: ["3.8", "3.9", "3.10", "3.11", "3.12"] # https://hub.docker.com/_/python
+
+coverage:
+  image: python:3.11
+  stage: paperwork
+  dependencies:
+    - install_dependencies
+  script:
+    - echo $(python3 --version) "from" $(which python3)
+
+    - python -m pip install --upgrade pip
+    - echo $(pip --version)
+    - pip install coverage coverage-badge
+
+    # Reports
+    - mkdir coverage-main
+    - coverage xml --data-file .coverage -o coverage-main/coverage.xml
+    - coverage report --sort=-cover
+    - mkdir coverage-main/html
+    - coverage html -d coverage-main/html
+    - coverage-badge -o coverage.svg
+    - cp coverage.svg coverage-main/coverage.svg
+    - mv .coverage coverage-main/coverage.dat
+    - ls coverage-main
+
+  coverage: '/TOTAL.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    paths:
+      - coverage-main
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage-main/coverage.xml
+
+    expire_in: 1 week
+# test-3.11:
+#   stage: test
+#   script:
+#     - pip install pytest
+#     - pytest -v
+#   needs:
+#     - job: install_dependencies
+#       parallel:
+#         matrix:
+#           - VERSION: "3.11"
+#   artifacts:
+#     when: always
+#     paths:
+#       - tests/reports/
+#     reports:
+#       junit: tests/reports/junit.xml

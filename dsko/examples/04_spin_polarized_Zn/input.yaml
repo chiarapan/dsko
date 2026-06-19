@@ -1,0 +1,37 @@
+simple_Zn:
+  structure: "./hex_Zn.vasp"
+  N_val_electrons: 24
+  band_structure: "./bs_hex_Zn.json"
+  decoding_mask:
+    [
+      ["G_0", "G_1"],
+      ["G_0", "G_-1"],
+      ["G_0", "K_0"],
+      ["G_0", "H_0"],
+      ["H_0", "L_1"],
+      ["M_0", "M_1"],
+      ["M_0", "M_1"],
+    ]
+  relax_spins: True
+  initial_spins: [-1, 1]
+
+systems:
+  - simple_Zn
+
+targets:
+  wf_conf:
+    Zn: "power"
+
+outdir: "res_spin_polarized_Zn"
+
+optimizer:
+  type: "pso"
+  n_iters: 4
+  n_particles: 16
+  n_jobs: 16
+
+dftb:
+  skgenerator:
+    type: "skprogs"
+    xc: "PBE"
+    superposition: "density"

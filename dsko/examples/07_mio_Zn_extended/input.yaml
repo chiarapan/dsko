@@ -1,0 +1,39 @@
+simple_Zn_O:
+  structure: "./wz_ZnO.vasp"
+  N_val_electrons: 36
+  band_structure: "./bs_wz_ZnO.json"
+  decoding_mask:
+    [
+      ["G_0", "G_1"],
+      ["G_0", "G_-1"],
+      ["G_0", "K_0"],
+      ["G_0", "H_0"],
+      ["H_0", "L_1"],
+      ["M_0", "M_1"],
+      ["M_0", "M_1"],
+    ]
+
+systems:
+  - simple_Zn_O
+
+targets:
+  wf_conf:
+    shell_resolved: True
+    Zn: "power"
+  dens_conf:
+    Zn: "power"
+
+outdir: "res_mio_Zn_extended"
+
+optimizer:
+  type: "pso"
+  n_iters: 2
+  n_particles: 16
+  n_jobs: 16
+
+dftb:
+  params_type: "mio"
+  skgenerator:
+    type: "skprogs"
+    xc: "PBE"
+    superposition: "potential"

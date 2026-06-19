@@ -1,0 +1,80 @@
+SkdefVersion = 1
+
+Globals {
+  XCFunctional = {}
+  Superposition = density
+}
+
+
+AtomParameters {
+  X {
+    AtomConfig {
+      AtomicNumber = N_X
+      Mass = M_X
+      Occupations {
+	1S = 0.0 0.0
+      }
+      ValenceShells = 1s
+      Relativistics = None
+    }
+    DftbAtom {
+      ShellResolved = No
+      DensityCompression = PowerCompression { Power = sigma_dens ; Radius = r0_dens }
+      WaveCompressions = SingleAtomCompressions {
+	S = PowerCompression { Power = sigma_wf_s ; Radius = r0_wf_s }
+      }
+    }
+  }
+}
+
+
+OnecenterParameters {
+  
+  $StandardDeltaFilling {
+    DeltaFilling = 0.01
+  }
+
+  X {
+    $StandardDeltaFilling
+    Calculator = SlaterAtom {
+      Exponents {
+	S = a b c d
+      }
+      MaxPowers {
+	S = maxp_s
+      }
+    }
+  }
+}
+
+
+TwoCenterParameters {
+
+$EqGrid = EquidistantGrid {
+      GridStart = 0.4
+      GridSeparation = 0.1
+      Tolerance = 5e-5
+      MaxDistance = 10.0
+  }
+
+$SkTwocnt_100_50 = Sktwocnt {
+    IntegrationPoints = 100 50
+  }
+
+$SkTwocnt_200_100 = Sktwocnt {
+    IntegrationPoints = 200 100
+  }
+
+$SkTwocnt_300_150 = Sktwocnt {
+    IntegrationPoints = 300 150
+  }
+
+$SkTwocnt_400_200 = Sktwocnt {
+    IntegrationPoints = 400 200
+  }
+
+
+X-Y { Grid = $EqGrid; Calculator = $SkTwocnt_100_50 }
+}
+
+# skgen -o slateratom -t sktwocnt sktable X,Y X,Y |& tee -a output

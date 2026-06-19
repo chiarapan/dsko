@@ -1,0 +1,42 @@
+simple_Zn:
+  structure: "./hex_Zn.vasp"
+  N_val_electrons: 24
+  band_structure: "./bs_hex_Zn.json"
+  decoding_mask:
+    [
+      ["G_0", "G_1"],
+      ["G_0", "G_-1"],
+      ["G_0", "K_0"],
+      ["G_0", "H_0"],
+      ["H_0", "L_1"],
+      ["M_0", "M_1"],
+      ["M_0", "M_1"],
+    ]
+
+systems:
+  - simple_Zn
+
+targets:
+  wf_conf:
+    shell_resolved: True
+    Zn: "power"
+
+bounds:
+  wf_conf:
+    Zn:
+      4s: { "r0": [4.0, 6.0], "s": [2.0, 8.0] }
+      4p: { "r0": [4.0, 6.0], "s": [2.0, 8.0] }
+
+outdir: "res_simple_Zn_with_bounds"
+
+optimizer:
+  type: "pso"
+  n_iters: 2
+  n_particles: 16
+  n_jobs: 16
+
+dftb:
+  skgenerator:
+    type: "skprogs"
+    xc: "PBE"
+    superposition: "density"

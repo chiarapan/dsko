@@ -1,0 +1,41 @@
+diamond_Si:
+  structure: "./diamond_Si.vasp"
+  N_val_electrons: 24
+  band_structure: "./bs_diamond_Si.json"
+  dos_data:
+    dir: '.'
+  decoding_mask:
+    [
+      ["G_0", "G_1"],
+      ["G_0", "G_-1"],
+      ["G_0", "K_0"],
+      ["G_0", "X_0"],
+      ["X_0", "L_1"],
+      ["W_0", "W_1"],
+      ["G_0", "W_1"],
+    ]
+
+systems:
+  - diamond_Si
+
+targets:
+  wf_conf:
+    shell_resolved: True
+    Si: "power"
+
+valences:
+  Si: [3s, 3p, 3d]
+
+outdir: "res_extended_basis_Si"
+
+optimizer:
+  type: "pso"
+  n_iters: 4
+  n_particles: 16
+  n_jobs: 16
+
+dftb:
+  skgenerator:
+    type: "skprogs"
+    xc: "PBE"
+    superposition: "density"

@@ -1,0 +1,88 @@
+{
+    "H": {
+        "element": "H",
+        "wf_confinement": {
+            "1s": {
+                "name": "ws",
+                "r0": 3.0,
+                "a": 2.0,
+                "W": 100
+            }
+        },
+        "density_confinement": {
+            "name": "power",
+            "r0": 8.0,
+            "s": 2.2
+        },
+        "hubbardus": {
+            "1s": 0.4210551683113799
+        },
+        "eigenvalues": {
+            "1s": -0.2377136628804424
+        },
+        "config": "1s1",
+        "valences": [
+            "1s"
+        ],
+        "el_configuration": {
+            "1s": 1
+        },
+        "spin_constants": [
+            [
+                -0.07175333622312063
+            ]
+        ],
+        "hubbard_derivs": -0.1857
+    },
+    "O": {
+        "element": "O",
+        "wf_confinement": {
+            "2s": {
+                "name": "ws",
+                "r0": 2.3,
+                "a": 2.0,
+                "W": 100
+            },
+            "2p": {
+                "name": "ws",
+                "r0": 2.3,
+                "a": 2.0,
+                "W": 100
+            }
+        },
+        "density_confinement": {
+            "name": "power",
+            "r0": 15.5,
+            "s": 12.4
+        },
+        "hubbardus": {
+            "2s": 0.5286184214119061,
+            "2p": 0.49542385837477454
+        },
+        "eigenvalues": {
+            "2s": -0.8788158524072589,
+            "2p": -0.3321411825824245
+        },
+        "config": "[He] 2s2 2p4",
+        "valences": [
+            "2s",
+            "2p"
+        ],
+        "el_configuration": {
+            "1s": 2,
+            "2s": 2,
+            "2p": 4
+        },
+        "spin_constants": [
+            [
+                -0.03523178811940397,
+                -0.02956343689960228
+            ],
+            [
+                -0.02956343689960228,
+                -0.02784870017216967
+            ]
+        ],
+        "hubbard_derivs": -0.1535
+    }
+}
